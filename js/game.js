@@ -122,6 +122,9 @@ export class MarioMotionGame {
 
     this.emitHud();
 
+    // 스테이지에 맞는 마리오 배경음 시작 (4판은 대마왕 성 테마, 1~3판은 밝은 지상 모험 테마!)
+    sound.startBgm(this.stageNum === 4 ? 'castle' : 'overworld');
+
     if (!this.running) {
       this.running = true;
       this.lastFrameTime = performance.now();
@@ -131,6 +134,7 @@ export class MarioMotionGame {
 
   stop() {
     this.running = false;
+    sound.stopBgm();
     if (this.rafId) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -187,6 +191,15 @@ export class MarioMotionGame {
     if (this.player.starTimer > 0) this.player.starTimer = Math.max(0, this.player.starTimer - dt);
     if (this.player.invincibleTimer > 0) this.player.invincibleTimer = Math.max(0, this.player.invincibleTimer - dt);
     if (this.player.growAnimTimer > 0) this.player.growAnimTimer = Math.max(0, this.player.growAnimTimer - dt);
+
+    // 현재 상황(무적 별 / 초록 터널 지하방 / 4판 성 / 일반 초원)에 맞춰 마리오 배경음 테마 자동 전환!
+    if (this.player.starTimer > 0) {
+      sound.setBgmTheme('star');
+    } else if (this.zone === 'bonus') {
+      sound.setBgmTheme('underground');
+    } else {
+      sound.setBgmTheme(this.stageNum === 4 ? 'castle' : 'overworld');
+    }
 
     if (this.input.jumpBufferMs > 0) {
       this.input.jumpBufferMs = Math.max(0, this.input.jumpBufferMs - dt * 1000);

@@ -36,7 +36,9 @@ const els = {
   sensitivityBtn: document.getElementById('sensitivityBtn'),
   recalibrateBtn: document.getElementById('recalibrateBtn'),
   camPrivacyBtn: document.getElementById('camPrivacyBtn'),
+  voiceCycleBtn: document.getElementById('voiceCycleBtn'),
   ttsToggleBtn: document.getElementById('ttsToggleBtn'),
+  bgmToggleBtn: document.getElementById('bgmToggleBtn'),
   sfxToggleBtn: document.getElementById('sfxToggleBtn'),
   themeToggleBtn: document.getElementById('themeToggleBtn'),
 
@@ -44,6 +46,7 @@ const els = {
   gameScreen: document.getElementById('gameScreen'),
   characterGrid: document.getElementById('characterGrid'),
   difficultyGrid: document.getElementById('difficultyGrid'),
+  voiceGrid: document.getElementById('voiceGrid'),
   startWithCamBtn: document.getElementById('startWithCamBtn'),
   startTouchOnlyBtn: document.getElementById('startTouchOnlyBtn'),
 
@@ -408,6 +411,33 @@ function bindEvents() {
     });
   });
 
+  // 마이크로소프트 응원 목소리(여자 · 아이 · 남자) UI 동기화 도우미
+  const syncVoiceUi = (profile) => {
+    els.voiceCycleBtn.textContent = `🎤 목소리: ${profile.shortLabel}`;
+    els.voiceGrid.querySelectorAll('.voice-card').forEach((card) => {
+      const isSel = card.dataset.voice === profile.id;
+      card.classList.toggle('selected', isSel);
+      card.setAttribute('aria-checked', String(isSel));
+    });
+  };
+
+  // 첫 화면 목소리 카드 클릭
+  els.voiceGrid.querySelectorAll('.voice-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      sound.unlock();
+      const profile = sound.setVoiceType(card.dataset.voice, true);
+      syncVoiceUi(profile);
+    });
+  });
+
+  // 상단 도구 바 목소리 전환 버튼 클릭
+  els.voiceCycleBtn.addEventListener('click', () => {
+    sound.unlock();
+    const profile = sound.cycleVoiceType(true);
+    syncVoiceUi(profile);
+    showToast(`응원 목소리가 '${profile.label}'(으)로 바뀌었어요!`);
+  });
+
   // 시작 버튼 2종
   els.startWithCamBtn.addEventListener('click', () => beginAdventure(true));
   els.startTouchOnlyBtn.addEventListener('click', () => beginAdventure(false));
@@ -437,8 +467,16 @@ function bindEvents() {
 
   els.ttsToggleBtn.addEventListener('click', () => {
     sound.ttsEnabled = !sound.ttsEnabled;
+    if (!sound.ttsEnabled) sound.stopSpeaking();
     els.ttsToggleBtn.setAttribute('aria-pressed', String(sound.ttsEnabled));
     els.ttsToggleBtn.textContent = sound.ttsEnabled ? '🗣️ 응원: ON' : '🗣️ 응원: OFF';
+  });
+
+  els.bgmToggleBtn.addEventListener('click', () => {
+    sound.unlock();
+    const enabled = sound.toggleBgm(game.running);
+    els.bgmToggleBtn.setAttribute('aria-pressed', String(enabled));
+    els.bgmToggleBtn.textContent = enabled ? '🎵 배경음: ON' : '🔇 배경음: OFF';
   });
 
   els.sfxToggleBtn.addEventListener('click', () => {

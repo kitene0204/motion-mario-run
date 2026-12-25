@@ -55,8 +55,14 @@
       <button type="button" id="camPrivacyBtn" class="tool-btn" title="카메라 영상을 화면에 보이거나 실루엣 모드로 가립니다">
         📷 거울 보기: ON
       </button>
+      <button type="button" id="voiceCycleBtn" class="tool-btn" title="마이크로소프트 여자·아이·남자 목소리를 바꿉니다">
+        🎤 목소리: 👩 여자
+      </button>
       <button type="button" id="ttsToggleBtn" class="tool-btn" aria-pressed="true" title="한국어 응원 음성 켜기/끄기">
         🗣️ 응원: ON
+      </button>
+      <button type="button" id="bgmToggleBtn" class="tool-btn" aria-pressed="true" title="마리오 배경음악 켜기/끄기">
+        🎵 배경음: ON
       </button>
       <button type="button" id="sfxToggleBtn" class="tool-btn" aria-pressed="true" title="마리오 효과음 켜기/끄기">
         🔊 효과음: ON
@@ -109,7 +115,35 @@
         </div>
       </div>
 
-      <!-- 3. 시작 버튼 영역 -->
+      <!-- 3. 마이크로소프트 응원 목소리 선택 영역 (여자 · 아이 · 남자 목소리) -->
+      <div class="setup-panel">
+        <h2 class="section-heading">3. 응원 목소리 고르기 (마이크로소프트 음성)</h2>
+        <div id="voiceGrid" class="voice-grid" role="radiogroup" aria-label="마이크로소프트 응원 목소리 선택">
+          <button type="button" class="voice-card selected" data-voice="female" role="radio" aria-checked="true">
+            <span class="voice-emoji" aria-hidden="true">👩</span>
+            <div class="voice-texts">
+              <strong class="voice-name">여자 목소리</strong>
+              <span class="voice-desc">다정하고 따뜻한 선희 선생님 톤</span>
+            </div>
+          </button>
+          <button type="button" class="voice-card" data-voice="child" role="radio" aria-checked="false">
+            <span class="voice-emoji" aria-hidden="true">🧒</span>
+            <div class="voice-texts">
+              <strong class="voice-name">아이 목소리</strong>
+              <span class="voice-desc">발랄하고 귀여운 어린이 친구 톤</span>
+            </div>
+          </button>
+          <button type="button" class="voice-card" data-voice="male" role="radio" aria-checked="false">
+            <span class="voice-emoji" aria-hidden="true">👨</span>
+            <div class="voice-texts">
+              <strong class="voice-name">남자 목소리</strong>
+              <span class="voice-desc">씩씩하고 힘찬 인준 선생님 톤</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. 시작 버튼 영역 -->
       <div class="start-actions">
         <button type="button" id="startWithCamBtn" class="primary-start-btn">
           📷 웹캠 켜고 몸으로 모험 시작!
