@@ -82,7 +82,7 @@
       <div class="intro-hero">
         <span class="security-badge">🔒 안심 웹캠: 영상은 기기 안에서만 계산되며 절대 저장·전송되지 않아요!</span>
         <h1 id="introTitle" class="main-title">누구랑 함께 달려볼까요?</h1>
-        <p class="sub-cheer">제자리에서 걸으면 천천히, 신나게 뛰면 쌩쌩 달리고, 위로 폴짝 뛰면 점프해요!</p>
+        <p class="sub-cheer">뛰면 앞으로, 거울 왼쪽으로 가면 뒤로! 1판 초원부터 30판 대마왕 쿠파 성까지 도전해요!</p>
       </div>
 
       <!-- 1. 캐릭터 선택 영역 (마리오, 루이지, 피치, 키노피오, 요시, 데이지) -->
@@ -93,9 +93,16 @@
         </div>
       </div>
 
-      <!-- 2. 코스 난이도 선택 영역 -->
+      <!-- 2. 코스 난이도 & 시작 스테이지(1판~30판) 선택 영역 -->
       <div class="setup-panel">
-        <h2 class="section-heading">2. 모험 코스 고르기</h2>
+        <div class="stage-picker-header">
+          <h2 class="section-heading">2. 모험 난이도 & 시작 스테이지 (총 30판)</h2>
+          <div class="stage-selector-bar" aria-label="시작 스테이지 선택">
+            <button type="button" id="stagePrevBtn" class="stage-step-btn" aria-label="이전 판">◀</button>
+            <span id="stageSelectLabel" class="stage-select-label">🌱 1판 (1-1 푸른 초원 · 시작의 길)</span>
+            <button type="button" id="stageNextBtn" class="stage-step-btn" aria-label="다음 판">▶</button>
+          </div>
+        </div>
         <div id="difficultyGrid" class="difficulty-grid" role="radiogroup" aria-label="난이도 선택">
           <button type="button" class="diff-card selected" data-diff="easy" role="radio" aria-checked="true">
             <span class="diff-badge easy">유치원 · 새싹</span>
@@ -221,11 +228,12 @@
         <!-- 실시간 응원 토스트 메시지 (예: "슈퍼버섯 먹고 쑥쑥 커졌어요!", "초록 터널 비밀방 발견!") -->
         <div id="cheerToast" class="cheer-toast hidden" aria-live="polite"></div>
 
-        <!-- 전자칠판 터치 & 선생님 보조 조작 버튼 (모션과 동시에 언제든 사용 가능) -->
+        <!-- 전자칠판 터치 & 선생님 보조 조작 버튼 (뒤로 가기 포함! 모션과 동시에 언제든 사용 가능) -->
         <div class="touch-controls" aria-label="터치 및 키보드 보조 조작">
           <div class="touch-left-group">
-            <button type="button" id="btnWalkSlow" class="pad-btn" aria-label="천천히 걷기">🐢 천천히</button>
-            <button type="button" id="btnRunFast" class="pad-btn accent" aria-label="빠르게 달리기">🏃 달리기</button>
+            <button type="button" id="btnMoveBack" class="pad-btn back" aria-label="뒤로 가기">⬅️ 뒤로</button>
+            <button type="button" id="btnWalkSlow" class="pad-btn" aria-label="천천히 앞으로 걷기">🐢 천천히</button>
+            <button type="button" id="btnRunFast" class="pad-btn accent" aria-label="빠르게 앞으로 달리기">🏃 앞으로!</button>
           </div>
           <div class="touch-right-group">
             <button type="button" id="btnCrouchPipe" class="pad-btn pipe" aria-label="앉기 및 초록 터널 들어가기">⬇️ 터널 쏙(앉기)</button>

@@ -7,15 +7,19 @@
  */
 
 import { CHARACTERS, getCharacterById, drawCharacterSprite } from './characters.js';
-import { TOTAL_STAGES } from './level.js';
+import { TOTAL_STAGES, getStageMeta } from './level.js';
 import { MotionController } from './motion.js';
 import { MarioMotionGame } from './game.js';
 import { sound } from './audio.js';
+
+const STORAGE_STAGE_KEY = 'motion_mario_start_stage_v1';
+const savedStage = Number(localStorage.getItem(STORAGE_STAGE_KEY) || 1);
 
 /* 현재 선택 상태 */
 const appState = {
   selectedCharId: 'mario',
   selectedDiff: 'easy',
+  selectedStartStage: Math.min(TOTAL_STAGES, Math.max(1, savedStage || 1)),
   currentStage: 1,
   useCamera: true,
   camMirrorVisible: true
@@ -47,6 +51,9 @@ const els = {
   characterGrid: document.getElementById('characterGrid'),
   difficultyGrid: document.getElementById('difficultyGrid'),
   voiceGrid: document.getElementById('voiceGrid'),
+  stagePrevBtn: document.getElementById('stagePrevBtn'),
+  stageNextBtn: document.getElementById('stageNextBtn'),
+  stageSelectLabel: document.getElementById('stageSelectLabel'),
   startWithCamBtn: document.getElementById('startWithCamBtn'),
   startTouchOnlyBtn: document.getElementById('startTouchOnlyBtn'),
 
@@ -74,6 +81,7 @@ const els = {
   skipCalibBtn: document.getElementById('skipCalibBtn'),
   cheerToast: document.getElementById('cheerToast'),
 
+  btnMoveBack: document.getElementById('btnMoveBack'),
   btnWalkSlow: document.getElementById('btnWalkSlow'),
   btnRunFast: document.getElementById('btnRunFast'),
   btnCrouchPipe: document.getElementById('btnCrouchPipe'),
@@ -120,7 +128,7 @@ const motion = new MotionController({
 const game = new MarioMotionGame({
   canvas: els.gameCanvas,
   onHudUpdate: (hud) => {
-    els.hudStageLabel.textContent = `${hud.stageNum}판`;
+    els.hudStageLabel.textContent = `${hud.stageNum}판(${hud.stageStars || ''})`;
     els.hudStageTitle.textContent = hud.stageTitle;
     els.hudHeroEmoji.textContent = hud.heroEmoji;
     els.hudHeroName.textContent = hud.heroName;
@@ -132,34 +140,48 @@ const game = new MarioMotionGame({
   },
   onToast: (msg) => showToast(msg),
   onStageClear: ({ stageNum, isFinalStage, stats, character }) => {
+    // 다음 판 번호를 브라우저에 자동 기억시켜 언제든 이어할 수 있게 합니다
+    if (!isFinalStage) {
+      appState.selectedStartStage = Math.min(TOTAL_STAGES, stageNum + 1);
+      localStorage.setItem(STORAGE_STAGE_KEY, String(appState.selectedStartStage));
+      updateStageSelectorUi();
+    }
     openClearModal(stageNum, isFinalStage, stats, character);
   }
 });
 
-/* 매 프레임 웹캠 모션 값과 터치/키보드 입력을 하나로 합쳐 게임 엔진에 전달하는 브리지 루프 */
+function updateStageSelectorUi() {
+  const meta = getStageMeta(appState.selectedStartStage);
+  els.stageSelectLabel.textContent = `${meta.emoji} ${meta.stageNum}판/${TOTAL_STAGES}판 (${meta.code} ${meta.title})`;
+}
+
+/* 매 프레임 웹캠 모션 값(앞으로/뒤로 방향 포함!)과 터치/키보드 입력을 하나로 합쳐 전달 */
 function syncInputsLoop() {
   let speedRatio = 0;
   let moveDir = 1;
   let isCrouching = manualInput.crouchHeld;
   let jumpTriggered = false;
 
-  // 1) 웹캠 모션 입력 반영
+  // 1) 웹캠 모션 입력 반영 (거울 왼쪽 구역이면 moveDir = -1 뒤로 이동!)
   if (appState.useCamera && motion.active && !motion.isCalibrating) {
-    speedRatio = Math.max(speedRatio, motion.state.speedRatio);
+    if (motion.state.speedRatio > 0) {
+      speedRatio = motion.state.speedRatio;
+      moveDir = motion.state.moveDir;
+    }
     if (motion.state.isCrouching) isCrouching = true;
     if (motion.consumeJumpTrigger()) jumpTriggered = true;
   }
 
-  // 2) 터치 버튼 / 키보드 보조 입력 반영 (모션과 동시에 언제든 작동)
-  if (manualInput.fastHeld) {
+  // 2) 터치 버튼 / 키보드 보조 입력 반영 (수동 버튼 입력이 있으면 최우선 반영)
+  if (manualInput.leftHeld) {
+    speedRatio = 0.78;
+    moveDir = -1;
+  } else if (manualInput.fastHeld) {
     speedRatio = 1.0;
     moveDir = 1;
   } else if (manualInput.slowHeld) {
     speedRatio = Math.max(speedRatio, 0.45);
     moveDir = 1;
-  } else if (manualInput.leftHeld) {
-    speedRatio = 0.6;
-    moveDir = -1;
   }
 
   if (manualInput.jumpQueued) {
@@ -238,7 +260,7 @@ function renderCharacterCards() {
 async function beginAdventure(withCamera) {
   sound.unlock();
   appState.useCamera = withCamera;
-  appState.currentStage = 1;
+  appState.currentStage = appState.selectedStartStage;
 
   els.introScreen.classList.remove('active');
   els.gameScreen.classList.add('active');
@@ -255,7 +277,7 @@ async function beginAdventure(withCamera) {
       game.startStage({
         character: hero,
         difficulty: appState.selectedDiff,
-        stageNum: 1,
+        stageNum: appState.currentStage,
         keepStats: false
       });
       runQuickCalibration();
@@ -272,10 +294,10 @@ async function beginAdventure(withCamera) {
   game.startStage({
     character: hero,
     difficulty: appState.selectedDiff,
-    stageNum: 1,
+    stageNum: appState.currentStage,
     keepStats: false
   });
-  showToast(`🎮 ${hero.name} 출발! 아래 버튼이나 키보드 방향키로 달려 봐요!`);
+  showToast(`🎮 ${hero.name} ${appState.currentStage}판 출발! 아래 버튼이나 키보드로 달려 봐요!`);
   sound.speak(game.stage.theme.introVoice, true);
 }
 
@@ -318,13 +340,14 @@ function openClearModal(stageNum, isFinalStage, stats, character) {
   els.resStomps.textContent = `${stats.stomps}마리`;
 
   if (isFinalStage) {
-    els.clearTitle.textContent = `🏆 모든 판 올클리어! ${character.name} 챔피언!`;
-    els.clearSubtitle.textContent = '1판부터 마지막 4판 대마왕 성까지 모두 멋지게 정복했어요!';
+    els.clearTitle.textContent = `🏆 30판 올클리어! ${character.name} 전설의 챔피언!`;
+    els.clearSubtitle.textContent = '1판 푸른 초원부터 마지막 30판 대마왕 쿠파 성까지 모두 정복했어요!';
     els.nextStageBtn.textContent = '🌟 1판부터 다시 새 모험!';
   } else {
+    const nextMeta = getStageMeta(stageNum + 1);
     els.clearTitle.textContent = `🎉 ${stageNum}판 성공! 멋지게 골인했어요!`;
-    els.clearSubtitle.textContent = `이제 더 재미있는 ${stageNum + 1}판이 기다리고 있어요!`;
-    els.nextStageBtn.textContent = `➡️ 다음 판(${stageNum + 1}판)으로 출발!`;
+    els.clearSubtitle.textContent = `다음 ${stageNum + 1}판(${nextMeta.code} ${nextMeta.title})은 더 스릴 넘쳐요!`;
+    els.nextStageBtn.textContent = `➡️ 다음 판(${stageNum + 1}판 / ${TOTAL_STAGES}판) 출발!`;
   }
 
   els.clearModal.classList.remove('hidden');
@@ -436,6 +459,25 @@ function bindEvents() {
     const profile = sound.cycleVoiceType(true);
     syncVoiceUi(profile);
     showToast(`응원 목소리가 '${profile.label}'(으)로 바뀌었어요!`);
+  });
+
+  // 첫 화면 시작 스테이지(1판~30판) 좌우 선택 버튼
+  els.stagePrevBtn.addEventListener('click', () => {
+    sound.unlock();
+    sound.playCoin();
+    appState.selectedStartStage =
+      appState.selectedStartStage <= 1 ? TOTAL_STAGES : appState.selectedStartStage - 1;
+    localStorage.setItem(STORAGE_STAGE_KEY, String(appState.selectedStartStage));
+    updateStageSelectorUi();
+  });
+
+  els.stageNextBtn.addEventListener('click', () => {
+    sound.unlock();
+    sound.playCoin();
+    appState.selectedStartStage =
+      appState.selectedStartStage >= TOTAL_STAGES ? 1 : appState.selectedStartStage + 1;
+    localStorage.setItem(STORAGE_STAGE_KEY, String(appState.selectedStartStage));
+    updateStageSelectorUi();
   });
 
   // 시작 버튼 2종
@@ -555,6 +597,7 @@ function bindEvents() {
     btn.addEventListener('pointercancel', endHold);
   };
 
+  bindHoldButton(els.btnMoveBack, 'leftHeld');
   bindHoldButton(els.btnWalkSlow, 'slowHeld');
   bindHoldButton(els.btnRunFast, 'fastHeld');
   bindHoldButton(els.btnCrouchPipe, 'crouchHeld');
@@ -595,5 +638,6 @@ function bindEvents() {
 
 /* 앱 초기화 실행 */
 renderCharacterCards();
+updateStageSelectorUi();
 bindEvents();
 requestAnimationFrame(syncInputsLoop);

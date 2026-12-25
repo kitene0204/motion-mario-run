@@ -239,6 +239,53 @@ button {
   color: var(--color-ink);
 }
 
+.stage-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.stage-picker-header .section-heading {
+  margin-bottom: 0;
+}
+
+.stage-selector-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 16px;
+  background-color: var(--color-surface-soft);
+  border: 2px solid var(--color-border);
+}
+
+.stage-step-btn {
+  padding: 5px 11px;
+  border-radius: 10px;
+  background-color: var(--color-accent);
+  color: var(--color-ink-deep);
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 0.95rem;
+}
+
+[data-theme='dark'] .stage-step-btn {
+  background-color: var(--color-accent-dark);
+  color: var(--color-white);
+}
+
+.stage-select-label {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 0.98rem;
+  color: var(--color-ink);
+  min-width: 245px;
+  text-align: center;
+}
+
 /* 6종 캐릭터 카드 그리드 */
 .character-grid {
   display: grid;
@@ -729,6 +776,12 @@ button {
 
 .pad-btn.pipe {
   background-color: var(--color-sub);
+  color: var(--color-white);
+  border-color: var(--color-white);
+}
+
+.pad-btn.back {
+  background-color: var(--color-cobalt);
   color: var(--color-white);
   border-color: var(--color-white);
 }
