@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <!-- 전자칠판 및 태블릿 터치 시 화면이 실수로 확대되지 않도록 고정합니다 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>폴짝폴짝 모션 탐험대 - 캠으로 뛰고 점프하는 슈퍼 모험!</title>
+  <meta name="description" content="마리오, 루이지, 피치 공주, 키노피오, 요시, 데이지와 함께 웹캠 앞에서 직접 걷고 달리고 점프하며 블록을 깨고 터널을 탐험하는 어린이 신체활동 웹앱입니다." />
+  <meta name="theme-color" content="#EEF7FF" />
+
+  <!-- 파비콘 및 홈 화면 아이콘 설정 -->
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+
+  <!-- 카카오톡, 슬랙 등 링크 공유 시 예쁜 미리보기 카드(Open Graph) 설정 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="폴짝폴짝 모션 탐험대" />
+  <meta property="og:description" content="캠 앞에서 뛰면 달리고, 폴짝 뛰면 점프! 마리오와 친구들을 골라 신나는 모험을 떠나요!" />
+  <meta property="og:url" content="https://motion-mario-run.vercel.app/" />
+  <meta property="og:image" content="https://motion-mario-run.vercel.app/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="폴짝폴짝 모션 탐험대" />
+  <meta name="twitter:description" content="캠 앞에서 뛰면 달리고, 폴짝 뛰면 점프! 마리오와 친구들을 골라 신나는 모험을 떠나요!" />
+  <meta name="twitter:image" content="https://motion-mario-run.vercel.app/og-image.png" />
+
+  <!-- 눈누 무료 한글 글꼴 3종(메이플스토리체 · 쿠키런체 · 코트라 희망체) 및 본문 글꼴(Noto Sans KR) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@noonnu/maplestory-otf-bold@0.1.0/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@noonnu/cookie-run-regular@0.1.0/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@noonnu/kotrahope@0.1.0/index.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- =========================================================
+       상단 공통 헤더 (어느 화면에서든 로고를 누르면 첫 화면으로 이동)
+       ========================================================= -->
+  <header class="top-bar">
+    <button type="button" id="brandHomeBtn" class="brand-logo" aria-label="첫 화면으로 돌아가기">
+      <span class="brand-icon" aria-hidden="true">🍄</span>
+      <span class="brand-text">폴짝폴짝 모션 탐험대</span>
+    </button>
+
+    <!-- 선생님 / 보호자용 빠른 도구 모음 (HUD) -->
+    <div class="hud-tools" role="toolbar" aria-label="선생님 도구 모음">
+      <button type="button" id="sensitivityBtn" class="tool-btn" title="아이의 움직임 감지 민감도를 조절합니다">
+        🏃 민감도: 보통
+      </button>
+      <button type="button" id="recalibrateBtn" class="tool-btn hidden" title="아이의 키에 맞춰 점프·앉기 기준선을 다시 맞춥니다">
+        📏 키 다시 맞춤
+      </button>
+      <button type="button" id="camPrivacyBtn" class="tool-btn" title="카메라 영상을 화면에 보이거나 실루엣 모드로 가립니다">
+        📷 거울 보기: ON
+      </button>
+      <button type="button" id="ttsToggleBtn" class="tool-btn" aria-pressed="true" title="한국어 응원 음성 켜기/끄기">
+        🗣️ 응원: ON
+      </button>
+      <button type="button" id="sfxToggleBtn" class="tool-btn" aria-pressed="true" title="마리오 효과음 켜기/끄기">
+        🔊 효과음: ON
+      </button>
+      <button type="button" id="themeToggleBtn" class="tool-btn icon-only" title="낮/밤 테마 전환">
+        🌙
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       메인 컨테이너: 1) 첫 화면(캐릭터·코스 선택) / 2) 게임 화면
+       ========================================================= -->
+  <main class="app-main">
+    <!-- [화면 1] 시작 화면: 캐릭터 6종 선택 + 난이도 3단계 선택 -->
+    <section id="introScreen" class="screen intro-screen active" aria-labelledby="introTitle">
+      <div class="intro-hero">
+        <span class="security-badge">🔒 안심 웹캠: 영상은 기기 안에서만 계산되며 절대 저장·전송되지 않아요!</span>
+        <h1 id="introTitle" class="main-title">누구랑 함께 달려볼까요?</h1>
+        <p class="sub-cheer">제자리에서 걸으면 천천히, 신나게 뛰면 쌩쌩 달리고, 위로 폴짝 뛰면 점프해요!</p>
+      </div>
+
+      <!-- 1. 캐릭터 선택 영역 (마리오, 루이지, 피치, 키노피오, 요시, 데이지) -->
+      <div class="setup-panel">
+        <h2 class="section-heading">1. 주인공 친구 고르기</h2>
+        <div id="characterGrid" class="character-grid" role="radiogroup" aria-label="등장인물 선택">
+          <!-- js/main.js에서 js/characters.js 데이터를 읽어 6명의 캐릭터 카드를 자동 생성합니다 -->
+        </div>
+      </div>
+
+      <!-- 2. 코스 난이도 선택 영역 -->
+      <div class="setup-panel">
+        <h2 class="section-heading">2. 모험 코스 고르기</h2>
+        <div id="difficultyGrid" class="difficulty-grid" role="radiogroup" aria-label="난이도 선택">
+          <button type="button" class="diff-card selected" data-diff="easy" role="radio" aria-checked="true">
+            <span class="diff-badge easy">유치원 · 새싹</span>
+            <strong class="diff-name">🌱 산들산들 초원 길</strong>
+            <span class="diff-desc">버섯 악당이 천천히 걷고 점프 판정이 아주 넉넉해요!</span>
+          </button>
+          <button type="button" class="diff-card" data-diff="normal" role="radio" aria-checked="false">
+            <span class="diff-badge normal">초등 · 추천</span>
+            <strong class="diff-name">🧱 슈퍼 블록과 비밀 터널</strong>
+            <span class="diff-desc">벽돌을 깨고 초록 터널 속 동전 보너스 방에도 들어가요!</span>
+          </button>
+          <button type="button" class="diff-card" data-diff="hard" role="radio" aria-checked="false">
+            <span class="diff-badge hard">에너자이저</span>
+            <strong class="diff-name">⭐ 폴짝폴짝 챔피언 성</strong>
+            <span class="diff-desc">연속 블록과 신나는 점프 구간이 가득한 체력 쑥쑥 코스!</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. 시작 버튼 영역 -->
+      <div class="start-actions">
+        <button type="button" id="startWithCamBtn" class="primary-start-btn">
+          📷 웹캠 켜고 몸으로 모험 시작!
+        </button>
+        <button type="button" id="startTouchOnlyBtn" class="secondary-start-btn">
+          🎮 카메라 없이 터치·키보드로 시작
+        </button>
+      </div>
+    </section>
+
+    <!-- [화면 2] 본 게임 화면 -->
+    <section id="gameScreen" class="screen game-screen" aria-label="모션 게임 화면">
+      <!-- 게임 상단 점수판 (현재 판, 캐릭터, 동전, 크기 상태, 운동 횟수, 다시 하기) -->
+      <div class="game-scoreboard">
+        <div class="score-chip stage-chip">
+          🗺️ <strong id="hudStageLabel">1판</strong>
+          <span id="hudStageTitle">산들산들 초원 길</span>
+        </div>
+        <div class="score-chip hero-chip">
+          <span id="hudHeroEmoji" class="chip-emoji">🔴</span>
+          <span id="hudHeroName">마리오</span>
+          <span id="hudPowerState" class="power-pill">작은 몸</span>
+        </div>
+        <div class="score-chip">
+          🪙 동전 <strong id="hudCoins">0</strong>
+        </div>
+        <div class="score-chip">
+          🏃 걸음 <strong id="hudSteps">0</strong>
+        </div>
+        <div class="score-chip">
+          ⬆️ 점프 <strong id="hudJumps">0</strong>
+        </div>
+        <div class="score-chip progress-chip" title="성까지 남은 거리">
+          🏰 골인 <strong id="hudProgress">0%</strong>
+        </div>
+        <button type="button" id="restartStageBtn" class="mini-action-btn">🔄 이 판 다시</button>
+      </div>
+
+      <!-- 메인 횡스크롤 게임 캔버스 래퍼 -->
+      <div class="stage-wrapper">
+        <canvas id="gameCanvas" width="1280" height="640"></canvas>
+
+        <!-- 오른쪽 위: 어린이 모션 거울창 (점프선·앉기선·속도 게이지 실시간 표시) -->
+        <aside id="camWidget" class="cam-widget" aria-label="실시간 모션 인식 창">
+          <div class="cam-video-box">
+            <!-- 실제 웹캠 비디오(거울 반전) 및 가이드라인 오버레이 캔버스 -->
+            <video id="webcamVideo" autoplay playsinline muted></video>
+            <canvas id="motionOverlay" width="320" height="240"></canvas>
+            <div id="camHiddenCover" class="cam-hidden-cover hidden">
+              <span>🛡️ 카메라 가림 모드</span>
+              <small>모션 인식은 정상 작동 중!</small>
+            </div>
+          </div>
+          <div class="motion-status-bar">
+            <span id="motionActionBadge" class="action-badge idle">가만히 서 있음</span>
+            <div class="energy-meter" title="움직임 속도 게이지">
+              <div id="energyFill" class="energy-fill"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 2초 키 맞춤(영점 조절) 안내 오버레이 -->
+        <div id="calibrationModal" class="overlay-modal hidden" role="dialog" aria-live="polite">
+          <div class="modal-card">
+            <div class="modal-badge">📏 키 맞춤 준비</div>
+            <h2 id="calibTitle" class="modal-title">카메라 앞에 바르게 서 주세요!</h2>
+            <p id="calibDesc" class="modal-desc">아이의 키에 맞춰 점프선과 터널 앉기선을 자동으로 맞춰 드려요.</p>
+            <div class="calib-progress-track">
+              <div id="calibProgressBar" class="calib-progress-bar"></div>
+            </div>
+            <button type="button" id="skipCalibBtn" class="secondary-start-btn small">바로 시작하기</button>
+          </div>
+        </div>
+
+        <!-- 실시간 응원 토스트 메시지 (예: "슈퍼버섯 먹고 쑥쑥 커졌어요!", "초록 터널 비밀방 발견!") -->
+        <div id="cheerToast" class="cheer-toast hidden" aria-live="polite"></div>
+
+        <!-- 전자칠판 터치 & 선생님 보조 조작 버튼 (모션과 동시에 언제든 사용 가능) -->
+        <div class="touch-controls" aria-label="터치 및 키보드 보조 조작">
+          <div class="touch-left-group">
+            <button type="button" id="btnWalkSlow" class="pad-btn" aria-label="천천히 걷기">🐢 천천히</button>
+            <button type="button" id="btnRunFast" class="pad-btn accent" aria-label="빠르게 달리기">🏃 달리기</button>
+          </div>
+          <div class="touch-right-group">
+            <button type="button" id="btnCrouchPipe" class="pad-btn pipe" aria-label="앉기 및 초록 터널 들어가기">⬇️ 터널 쏙(앉기)</button>
+            <button type="button" id="btnJumpUp" class="pad-btn jump" aria-label="위로 폴짝 점프">⬆️ 폴짝 점프!</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       골인 축하 결과 모달 & 색종이 폭죽 캔버스
+       ========================================================= -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div id="clearModal" class="overlay-modal hidden" role="dialog" aria-labelledby="clearTitle">
+    <div class="modal-card clear-card">
+      <div class="modal-badge">🎉 모험 대성공!</div>
+      <h2 id="clearTitle" class="modal-title">무지개 성에 도착했어요!</h2>
+      <p id="clearSubtitle" class="modal-desc">신나게 몸을 움직여 멋지게 골인했어요!</p>
+
+      <div class="result-stats">
+        <div class="stat-box">
+          <span class="stat-label">모은 동전</span>
+          <strong id="resCoins" class="stat-value">0개</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">신나는 걸음</span>
+          <strong id="resSteps" class="stat-value">0보</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">폴짝 점프</span>
+          <strong id="resJumps" class="stat-value">0회</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">물리친 심술버섯</span>
+          <strong id="resStomps" class="stat-value">0마리</strong>
+        </div>
+      </div>
+
+      <div class="clear-actions">
+        <button type="button" id="nextStageBtn" class="primary-start-btn">➡️ 다음 판으로 출발!</button>
+        <button type="button" id="playAgainBtn" class="secondary-start-btn">🔄 이 판 한 번 더</button>
+        <button type="button" id="changeHeroBtn" class="secondary-start-btn">🎭 캐릭터 바꾸기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 메인 자바스크립트 모듈 연결 (빌드 도구 없이 브라우저에서 바로 실행) -->
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
